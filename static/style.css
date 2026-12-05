@@ -1,0 +1,146 @@
+:root {
+  --ink: #1c3444;
+  --muted: #6d7f89;
+  --water: #176f86;
+  --page: #f3f7f8;
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.dashboard-nav {
+  background: linear-gradient(110deg, #145d77, #228b91);
+  box-shadow: 0 2px 12px rgb(23 61 74 / 12%);
+}
+
+.dashboard-nav .navbar-brand {
+  letter-spacing: -0.02em;
+}
+
+.eyebrow {
+  color: var(--water);
+  font-size: 0.7rem;
+  font-weight: 750;
+  letter-spacing: 0.11em;
+}
+
+.kpi-card,
+.section-card {
+  border: 1px solid #e5edef;
+  border-radius: 1rem;
+  box-shadow: 0 5px 20px rgb(25 66 78 / 4%);
+}
+
+.kpi-card .card-body {
+  padding: 1.25rem 1.35rem;
+}
+
+.kpi-label,
+.kpi-note {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.kpi-label {
+  margin-bottom: 0.7rem;
+}
+
+.kpi-value {
+  color: #184e65;
+  font-size: clamp(1.45rem, 2vw, 1.9rem);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  margin-bottom: 0.45rem;
+}
+
+.kpi-value span {
+  font-size: 0.95rem;
+  font-weight: 550;
+  letter-spacing: 0;
+}
+
+.kpi-date {
+  font-size: 1.3rem;
+  padding: 0.3rem 0;
+}
+
+.alert-list {
+  display: grid;
+  gap: 0.65rem;
+  max-height: 21rem;
+  overflow: auto;
+}
+
+.alert-row {
+  align-items: center;
+  border: 1px solid #edf0f1;
+  border-radius: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.8rem;
+}
+
+.chart-card .card-body {
+  padding: 1.25rem;
+}
+
+.chart-image {
+  display: block;
+  height: auto;
+  max-height: 440px;
+  object-fit: contain;
+  width: 100%;
+}
+
+.chart-image-compact {
+  max-height: 330px;
+}
+
+.form-control,
+.btn {
+  border-radius: 0.65rem;
+}
+
+.btn-primary {
+  background-color: var(--water);
+  border-color: var(--water);
+}
+
+.btn-primary:hover {
+  background-color: #105a6e;
+  border-color: #105a6e;
+}
+
+.logs-table {
+  max-height: 28rem;
+}
+
+.logs-table thead th {
+  background: #f7fafb;
+  color: #526875;
+  font-size: 0.76rem;
+  position: sticky;
+  top: 0;
+  white-space: nowrap;
+  z-index: 1;
+}
+
+.logs-table td {
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+@media (max-width: 575.98px) {
+  .navbar-text {
+    display: none;
+  }
+
+  .alert-row > span:last-child {
+    margin-left: auto;
+  }
+}

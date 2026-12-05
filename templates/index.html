@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Household Water Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark dashboard-nav">
+    <div class="container">
+      <a class="navbar-brand fw-semibold" href="{{ url_for('index') }}">💧 Household Water</a>
+      <span class="navbar-text text-white-50">Monitor · Understand · Conserve</span>
+    </div>
+  </nav>
+
+  <main class="container py-4 py-lg-5">
+    <header class="mb-4">
+      <p class="eyebrow mb-1">WATER USE OVERVIEW</p>
+      <h1 class="h2 mb-1">Your household dashboard</h1>
+      <p class="text-secondary mb-0">Daily consumption insights and practical alerts.</p>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="mb-4" aria-live="polite">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show mb-2" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <section class="row g-3 mb-4" aria-label="Consumption summary">
+      <div class="col-12 col-sm-6 col-xl-3">
+        <article class="card kpi-card h-100"><div class="card-body">
+          <p class="kpi-label">Total consumption</p>
+          <p class="kpi-value">{{ "{:,.0f}".format(summary.total_consumption) }} <span>L</span></p>
+          <p class="kpi-note mb-0">Across recorded days</p>
+        </div></article>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <article class="card kpi-card h-100"><div class="card-body">
+          <p class="kpi-label">Daily average</p>
+          <p class="kpi-value">{{ "{:,.1f}".format(summary.daily_average) }} <span>L</span></p>
+          <p class="kpi-note mb-0">Per recorded day</p>
+        </div></article>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <article class="card kpi-card h-100"><div class="card-body">
+          <p class="kpi-label">Peak usage day</p>
+          <p class="kpi-value kpi-date">{{ summary.peak_usage_day }}</p>
+          <p class="kpi-note mb-0">{{ "{:,.1f}".format(summary.peak_usage_liters) }} liters</p>
+        </div></article>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <article class="card kpi-card h-100"><div class="card-body">
+          <p class="kpi-label">Top category</p>
+          <p class="kpi-value">{{ summary.top_category }}</p>
+          <p class="kpi-note mb-0">Highest total use</p>
+        </div></article>
+      </div>
+    </section>
+
+    <section class="card section-card mb-4" aria-labelledby="alerts-title">
+      <div class="card-body p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div>
+            <p class="eyebrow mb-1">MONITORING</p>
+            <h2 class="h5 mb-0" id="alerts-title">Excess usage alerts</h2>
+          </div>
+          <span class="badge rounded-pill text-bg-light">{{ alerts|length }} alert{{ '' if alerts|length == 1 else 's' }}</span>
+        </div>
+        {% if alerts %}
+          <div class="alert-list">
+            {% for alert in alerts %}
+              <div class="alert-row">
+                <span class="badge text-bg-{{ 'danger' if alert.severity == 'high' else 'warning' }}">
+                  {{ alert.category }}
+                </span>
+                <div class="flex-grow-1">
+                  <div class="fw-semibold">{{ alert.date }} · {{ "{:.1f}".format(alert.amount_liters) }} L</div>
+                  <div class="small text-secondary">{{ alert.likely_cause }}</div>
+                </div>
+                <span class="small text-danger fw-semibold">+{{ "{:.1f}".format(alert.excess_liters) }} L</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-secondary mb-0">No usage exceeded the configured thresholds. Nice work!</p>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="row g-4 mb-4" aria-label="Water use visualizations">
+      <div class="col-12">
+        <article class="card section-card chart-card">
+          <div class="card-body">
+            <h2 class="h5 mb-3">Daily consumption trend</h2>
+            <img class="chart-image" src="{{ url_for('static', filename='images/trend_chart.png', v=chart_version) }}" alt="Line chart of daily water consumption with a 540 liter limit">
+          </div>
+        </article>
+      </div>
+      <div class="col-12 col-lg-6">
+        <article class="card section-card chart-card h-100">
+          <div class="card-body">
+            <h2 class="h5 mb-3">Consumption by category</h2>
+            <img class="chart-image chart-image-compact" src="{{ url_for('static', filename='images/category_chart.png', v=chart_version) }}" alt="Donut chart showing each category's share of water consumption">
+          </div>
+        </article>
+      </div>
+      <div class="col-12 col-lg-6">
+        <article class="card section-card chart-card h-100">
+          <div class="card-body">
+            <h2 class="h5 mb-3">Average by day of week</h2>
+            <img class="chart-image chart-image-compact" src="{{ url_for('static', filename='images/weekly_chart.png', v=chart_version) }}" alt="Bar chart comparing average consumption from Monday through Sunday">
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="row g-4">
+      <div class="col-12 col-xl-5">
+        <article class="card section-card h-100">
+          <div class="card-body p-4">
+            <p class="eyebrow mb-1">ADD DATA</p>
+            <h2 class="h5 mb-3">Record daily usage</h2>
+            <form method="post" action="{{ url_for('add_record') }}">
+              <div class="mb-3">
+                <label class="form-label" for="date">Date</label>
+                <input class="form-control" id="date" name="date" type="date" max="{{ today }}" required>
+              </div>
+              <div class="row g-3">
+                {% for label, field in [('Kitchen', 'kitchen'), ('Bathroom', 'bathroom'), ('Laundry', 'laundry'), ('Gardening', 'gardening')] %}
+                  <div class="col-6">
+                    <label class="form-label" for="{{ field }}">{{ label }} (L)</label>
+                    <input class="form-control" id="{{ field }}" name="{{ field }}" type="number" min="0" step="0.1" placeholder="0" required>
+                  </div>
+                {% endfor %}
+              </div>
+              <button class="btn btn-primary w-100 mt-4" type="submit">Save daily record</button>
+              <p class="form-text mb-0 mt-2">Enter usage in liters. A date can only be recorded once.</p>
+            </form>
+          </div>
+        </article>
+      </div>
+
+      <div class="col-12 col-xl-7">
+        <article class="card section-card h-100">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <p class="eyebrow mb-1">HISTORY</p>
+                <h2 class="h5 mb-0">Recent daily logs</h2>
+              </div>
+              <span class="small text-secondary">Latest {{ records|length }} entries</span>
+            </div>
+            <div class="table-responsive logs-table">
+              <table class="table table-hover align-middle mb-0">
+                <thead><tr>
+                  <th scope="col">Date</th><th scope="col">Kitchen</th><th scope="col">Bathroom</th>
+                  <th scope="col">Laundry</th><th scope="col">Garden</th><th scope="col">Total</th>
+                </tr></thead>
+                <tbody>
+                  {% for row in records %}
+                    <tr>
+                      <td class="text-nowrap">{{ row.Date }}</td>
+                      <td>{{ "{:.1f}".format(row.Kitchen_Liters) }}</td>
+                      <td>{{ "{:.1f}".format(row.Bathroom_Liters) }}</td>
+                      <td>{{ "{:.1f}".format(row.Laundry_Liters) }}</td>
+                      <td>{{ "{:.1f}".format(row.Gardening_Liters) }}</td>
+                      <td class="fw-semibold">{{ "{:.1f}".format(row.Total_Liters) }}</td>
+                    </tr>
+                  {% else %}
+                    <tr><td class="text-secondary py-4" colspan="6">No records yet.</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+    <footer class="text-center text-secondary small mt-4">Household Water Management · Local dashboard</footer>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
